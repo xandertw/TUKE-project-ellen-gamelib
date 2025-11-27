@@ -24,5 +24,7 @@ public class PerpetualReactorHeating extends AbstractAction<Reactor> {
     @Override
     public void reset() {
         setDone(false);
+
     }
+
 }

@@ -2,6 +2,7 @@ package sk.tuke.kpi.oop.game;
 
 import sk.tuke.kpi.gamelib.Scene;
 import sk.tuke.kpi.gamelib.framework.Scenario;
+import sk.tuke.kpi.gamelib.framework.Player;
 import sk.tuke.kpi.oop.game.tools.Hammer;
 
 public class Gameplay extends Scenario {
@@ -25,9 +26,24 @@ public class Gameplay extends Scenario {
         }
 
         scene.addActor(reactor, reactorX, reactorY);
-
         reactor.turnOn();
-        reactor.increaseTemperature(4000);
+
+        // set player energy to 100 at start
+        Player player = scene.getFirstActorByType(Player.class);
+        if (player != null) {
+            player.setEnergy(100);
+        }
+
+        DefectiveLight defectiveLight = new DefectiveLight();
+        scene.addActor(defectiveLight, reactorX + 80, reactorY);
+        reactor.addLight(defectiveLight);
+
+        SmartCooler smartCooler = new SmartCooler(reactor);
+        scene.addActor(smartCooler, reactorX - 80, reactorY);
+
+        Helicopter helicopter = new Helicopter();
+        scene.addActor(helicopter, reactorX, reactorY - 120);
+        helicopter.searchAndDestroy();
 
         Hammer hammer1 = new Hammer();
         Hammer hammer2 = new Hammer();
