@@ -16,12 +16,11 @@ public class SmartCooler extends Cooler {
     private void regulate() {
         if (reactor == null) return;
 
-        int temp = reactor.getTemperature();
-
-        if (temp > 2500 && !isOn()) {
-            turnOn();
-        } else if (temp < 1500 && isOn()) {
-            turnOff();
+        if (isOn()) {
+            int temp = reactor.getTemperature();
+            if (temp > 1500) {
+                reactor.decreaseTemperature(1);
+            }
         }
     }
 

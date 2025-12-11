@@ -4,14 +4,16 @@ import sk.tuke.kpi.gamelib.Scene;
 import sk.tuke.kpi.gamelib.framework.AbstractActor;
 import sk.tuke.kpi.gamelib.graphics.Animation;
 import sk.tuke.kpi.oop.game.actions.PerpetualReactorHeating;
-import sk.tuke.kpi.oop.game.tools.FireExtinguisher;
-import sk.tuke.kpi.oop.game.tools.Hammer;
+import sk.tuke.kpi.oop.game.items.Repairable;
 
-public class Reactor extends AbstractActor {
+import java.util.HashSet;
+import java.util.Set;
+
+public class Reactor extends AbstractActor implements Switchable, Repairable {
     private int temperature;
     private int damage;
     private boolean isOn;
-    private Light light;
+    private Set<EnergyConsumer> devices;
 
     private final Animation offAnimation;
     private final Animation normalAnimation;
@@ -31,6 +33,8 @@ public class Reactor extends AbstractActor {
         this.extinguishedAnimation = new Animation("sprites/reactor_extinguished.png", 80, 80, 0.1f);
 
         setAnimation(this.offAnimation);
+
+        devices = new HashSet<>();
     }
 
     @Override
@@ -47,6 +51,7 @@ public class Reactor extends AbstractActor {
         return damage;
     }
 
+    @Override
     public void turnOn() {
         if (damage < 100) {
             isOn = true;
@@ -55,13 +60,15 @@ public class Reactor extends AbstractActor {
         }
     }
 
+    @Override
     public void turnOff() {
         isOn = false;
         updateAnimation();
         updateElectricityFlow();
     }
 
-    public boolean isRunning() {
+    @Override
+    public boolean isOn() {
         return isOn;
     }
 
@@ -111,14 +118,12 @@ public class Reactor extends AbstractActor {
         updateElectricityFlow();
     }
 
-    public void repairWith(Hammer hammer) {
-        if (hammer == null) return;
-        if (damage <= 0 || damage >= 100) return;
+    @Override
+    public boolean repair() {
+        if (damage <= 0 || damage >= 100) return false;
 
         int oldTemperature = temperature;
         int helperDamage = damage - 50;
-
-        hammer.use();
 
         damage = Math.max(0, helperDamage);
 
@@ -131,13 +136,11 @@ public class Reactor extends AbstractActor {
 
         updateAnimation();
         updateElectricityFlow();
+        return true;
     }
 
-    public void extinguishWith(FireExtinguisher extinguisher) {
-        if (extinguisher == null) return;
-        if (damage < 100) return;
-
-        extinguisher.use();
+    public boolean extinguish() {
+        if (damage < 100) return false;
 
         if (temperature > 4000) {
             temperature = 4000;
@@ -145,25 +148,26 @@ public class Reactor extends AbstractActor {
 
         updateAnimation();
         updateElectricityFlow();
+        return true;
     }
 
-    public void addLight(Light light) {
-        if (light == null) return;
-        this.light = light;
+    public void addDevice(EnergyConsumer device) {
+        if (device == null) return;
+        devices.add(device);
         updateElectricityFlow();
     }
 
-    public void removeLight() {
-        if (this.light != null) {
-            this.light.setElectricityFlow(false);
-            this.light = null;
+    public void removeDevice(EnergyConsumer device) {
+        if (device == null) return;
+        if (devices.remove(device)) {
+            device.setPowered(false);
         }
     }
 
     private void updateElectricityFlow() {
-        if (light != null) {
-            boolean hasElectricity = isOn && damage < 100;
-            light.setElectricityFlow(hasElectricity);
+        boolean hasElectricity = isOn && damage < 100;
+        for (EnergyConsumer device : devices) {
+            device.setPowered(hasElectricity);
         }
     }
 

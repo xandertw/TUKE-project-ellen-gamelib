@@ -3,7 +3,7 @@ package sk.tuke.kpi.oop.game;
 import sk.tuke.kpi.gamelib.framework.AbstractActor;
 import sk.tuke.kpi.gamelib.graphics.Animation;
 
-public class Computer extends AbstractActor {
+public class Computer extends AbstractActor implements EnergyConsumer {
 
     private final Animation computerAnimation;
     private boolean powered;
@@ -22,6 +22,7 @@ public class Computer extends AbstractActor {
         updateAnimation();
     }
 
+    @Override
     public void setPowered(boolean powered) {
         this.powered = powered;
         updateAnimation();

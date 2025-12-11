@@ -12,7 +12,7 @@ val backend = if (System.getProperty("os.name").contains("mac", ignoreCase = tru
 
 repositories {
     mavenCentral()
-    maven(url=uri("https://repo.kpi.fei.tuke.sk/repository/maven-public"))
+    maven(url = uri("https://repo.kpi.fei.tuke.sk/repository/maven-public"))
 }
 
 java {
@@ -20,7 +20,8 @@ java {
 }
 
 application {
-    mainClassName = "sk.tuke.kpi.gamelib.framework.Main"
+    // Твой Main с static void main(...)
+    mainClassName = "sk.tuke.kpi.oop.game.Main"
 }
 
 dependencies {
