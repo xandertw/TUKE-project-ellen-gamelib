@@ -1,5 +1,7 @@
 package sk.tuke.kpi.oop.game.behaviours;
 
-public interface Behaviour<A> {
+import sk.tuke.kpi.gamelib.Actor;
+
+public interface Behaviour<A extends Actor> {
     void setUp(A actor);
 }

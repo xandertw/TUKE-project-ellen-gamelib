@@ -7,7 +7,7 @@ import sk.tuke.kpi.gamelib.Disposable;
 import sk.tuke.kpi.gamelib.framework.actions.AbstractAction;
 import sk.tuke.kpi.oop.game.items.Usable;
 
-public class    Use<A extends Actor> extends AbstractAction<A> {
+public class Use<A extends Actor> extends AbstractAction<A> {
 
     private final Usable<A> usable;
 
@@ -17,10 +17,15 @@ public class    Use<A extends Actor> extends AbstractAction<A> {
 
     @Override
     public void execute(float deltaTime) {
-        if (isDone()) return;
+        if (isDone()) {
+            return;
+        }
 
         A actor = getActor();
-        if (actor == null) return;
+        if (actor == null) {
+            setDone(true);
+            return;
+        }
 
         usable.useWith(actor);
         setDone(true);
@@ -28,7 +33,9 @@ public class    Use<A extends Actor> extends AbstractAction<A> {
 
     public Disposable scheduleForIntersectingWith(Actor mediatingActor) {
         Scene scene = mediatingActor.getScene();
-        if (scene == null) return null;
+        if (scene == null) {
+            return null;
+        }
 
         Class<A> usingActorClass = usable.getUsingActorClass();
 

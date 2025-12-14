@@ -7,11 +7,16 @@ import sk.tuke.kpi.oop.game.Keeper;
 import sk.tuke.kpi.oop.game.items.Backpack;
 import sk.tuke.kpi.oop.game.items.Collectible;
 
-public class Take<K extends Keeper<?>> extends AbstractAction<K> {
+public class Take<K extends Keeper<? extends Actor>> extends AbstractAction<K> {
+
+    public Take() {
+    }
 
     @Override
     public void execute(float deltaTime) {
-        if (isDone()) return;
+        if (isDone()) {
+            return;
+        }
 
         K keeper = getActor();
         if (keeper == null) {
@@ -25,13 +30,7 @@ public class Take<K extends Keeper<?>> extends AbstractAction<K> {
             return;
         }
 
-        Actor found = null;
-        for (Actor actor : scene.getActors()) {
-            if (actor instanceof Collectible && keeper.intersects(actor)) {
-                found = actor;
-                break;
-            }
-        }
+        Actor found = findCollectibleItem(scene, keeper);
 
         if (found == null) {
             setDone(true);
@@ -44,16 +43,28 @@ public class Take<K extends Keeper<?>> extends AbstractAction<K> {
             return;
         }
 
+        tryAddToBackpack(scene, found, backpack);
+        setDone(true);
+    }
+
+    private Actor findCollectibleItem(Scene scene, K keeper) {
+        for (Actor actor : scene.getActors()) {
+            if (actor instanceof Collectible && keeper.intersects(actor)) {
+                return actor;
+            }
+        }
+        return null;
+    }
+
+    private void tryAddToBackpack(Scene scene, Actor item, Backpack backpack) {
         try {
-            backpack.add((Collectible) found);
-            scene.removeActor(found);
+            backpack.add((Collectible) item);
+            scene.removeActor(item);
         } catch (IllegalStateException ex) {
             scene.getGame()
                 .getOverlay()
                 .drawText(ex.getMessage(), 100, 100)
                 .showFor(2);
         }
-
-        setDone(true);
     }
 }

@@ -7,9 +7,11 @@ import sk.tuke.kpi.oop.game.characters.Armed;
 import sk.tuke.kpi.oop.game.characters.Direction;
 import sk.tuke.kpi.oop.game.weapons.Fireable;
 import sk.tuke.kpi.oop.game.weapons.Bullet;
-import sk.tuke.kpi.oop.game.characters.Movable;
 
 public class Fire<A extends Armed> extends AbstractAction<A> {
+
+    public Fire() {
+    }
 
     @Override
     public void execute(float deltaTime) {
@@ -38,13 +40,15 @@ public class Fire<A extends Armed> extends AbstractAction<A> {
             return;
         }
 
-        int bulletX = actor.getPosX() + actor.getWidth() / 2 - ((Actor)bullet).getWidth() / 2;
-        int bulletY = actor.getPosY() + actor.getHeight() / 2 - ((Actor)bullet).getHeight() / 2;
+        Actor bulletActor = (Actor) bullet;
 
-        scene.addActor((Actor)bullet, bulletX, bulletY);
+        int bulletX = actor.getPosX() + actor.getWidth() / 2 - bulletActor.getWidth() / 2;
+        int bulletY = actor.getPosY() + actor.getHeight() / 2 - bulletActor.getHeight() / 2;
+
+        scene.addActor(bulletActor, bulletX, bulletY);
 
         Direction direction = Direction.fromAngle(actor.getAnimation().getRotation());
-        new Move(direction, Float.MAX_VALUE).scheduleFor((Movable)bullet);
+        new Move(direction, Float.MAX_VALUE).scheduleFor(bullet);
 
         setDone(true);
     }

@@ -53,56 +53,87 @@ public class Move implements Action<Movable> {
 
     @Override
     public void execute(float deltaTime) {
-        if (done || actor == null || direction == null) return;
+        if (shouldSkipExecution()) {
+            return;
+        }
 
+        handleMovementStart();
+
+        int oldX = actor.getPosX();
+        int oldY = actor.getPosY();
+
+        moveActorInDirection();
+
+        if (isBlocked(oldX, oldY)) {
+            return;
+        }
+
+        updateElapsedTime(deltaTime);
+        checkDurationComplete();
+    }
+
+    private boolean shouldSkipExecution() {
+        return done || actor == null || direction == null;
+    }
+
+    private void handleMovementStart() {
         if (!started) {
             actor.startedMoving(direction);
             started = true;
         }
+    }
 
+    private void moveActorInDirection() {
         int dx = direction.getDx() * actor.getSpeed();
         int dy = direction.getDy() * actor.getSpeed();
-
-        int oldX = actor.getPosX();
-        int oldY = actor.getPosY();
-        int newX = oldX + dx;
-        int newY = oldY + dy;
-
+        int newX = actor.getPosX() + dx;
+        int newY = actor.getPosY() + dy;
         actor.setPosition(newX, newY);
+    }
 
+    private boolean isBlocked(int oldX, int oldY) {
         Scene scene = actor.getScene();
-        if (scene != null) {
-            boolean blockedByWall = scene.getMap().intersectsWithWall((Actor) actor);
-
-            boolean blockedByDoor = false;
-            for (Actor other : scene.getActors()) {
-                if (other instanceof Door) {
-                    Door door = (Door) other;
-                    if (!door.isOpen() && ((Actor) actor).intersects(door)) {
-                        blockedByDoor = true;
-                        break;
-                    }
-                }
-            }
-
-            if (blockedByWall || blockedByDoor) {
-                actor.setPosition(oldX, oldY);
-                if (blockedByWall) {
-                    actor.collidedWithWall();
-                }
-                stopInternal();
-                return;
-            }
+        if (scene == null) {
+            return false;
         }
 
+        boolean blockedByWall = scene.getMap().intersectsWithWall((Actor) actor);
+        boolean blockedByDoor = isBlockedByClosedDoor(scene);
+
+        if (blockedByWall || blockedByDoor) {
+            handleCollision(oldX, oldY, blockedByWall);
+            return true;
+        }
+
+        return false;
+    }
+
+    private boolean isBlockedByClosedDoor(Scene scene) {
+        for (Actor other : scene.getActors()) {
+            if (other instanceof Door) {
+                Door door = (Door) other;
+                if (!door.isOpen() && ((Actor) actor).intersects(door)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void handleCollision(int oldX, int oldY, boolean wasWall) {
+        actor.setPosition(oldX, oldY);
+        if (wasWall) {
+            actor.collidedWithWall();
+        }
+        stopInternal();
+    }
+
+    private void updateElapsedTime(float deltaTime) {
         elapsedTime += deltaTime;
+    }
 
-        if (duration == 0f) {
-            stopInternal();
-            return;
-        }
-
-        if (elapsedTime + 1e-5f >= duration) {
+    private void checkDurationComplete() {
+        if (duration == 0f || elapsedTime + 1e-5f >= duration) {
             stopInternal();
         }
     }
