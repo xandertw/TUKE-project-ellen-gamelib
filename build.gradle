@@ -1,0 +1,34 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'sk.tuke.kpi.oop'
+version = '1.0'
+
+def gamelibVersion = '2.6.1'
+def backend = System.getProperty('os.name').toLowerCase().contains('mac') ? 'lwjgl2' : 'lwjgl'
+
+repositories {
+    mavenCentral()
+    maven { url 'https://repo.kpi.fei.tuke.sk/repository/maven-public' }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+application {
+    mainClass = 'sk.tuke.kpi.oop.game.Main'
+}
+
+dependencies {
+    implementation "sk.tuke.kpi.gamelib:gamelib-framework:$gamelibVersion"
+    implementation "sk.tuke.kpi.gamelib:gamelib-backend-$backend:$gamelibVersion"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-parameters', '-Xlint:unchecked,rawtypes', '-Werror']
+}

@@ -87,6 +87,9 @@ public class Move implements Action<Movable> {
 
             if (blockedByWall || blockedByDoor) {
                 actor.setPosition(oldX, oldY);
+                if (blockedByWall) {
+                    actor.collidedWithWall();
+                }
                 stopInternal();
                 return;
             }

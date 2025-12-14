@@ -21,4 +21,14 @@ public abstract class Firearm {
     public void reload(int newAmmo) {
         ammo = Math.min(ammo + newAmmo, maxAmmo);
     }
+
+    public Fireable fire() {
+        if (ammo <= 0) {
+            return null;
+        }
+        ammo--;
+        return createBullet();
+    }
+
+    protected abstract Fireable createBullet();
 }

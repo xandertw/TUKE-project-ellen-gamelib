@@ -1,29 +1,32 @@
 package sk.tuke.kpi.oop.game.items;
 
-import sk.tuke.kpi.gamelib.framework.AbstractActor;
 import sk.tuke.kpi.gamelib.graphics.Animation;
-import sk.tuke.kpi.oop.game.characters.Ripley;
+import sk.tuke.kpi.oop.game.characters.Armed;
 
-public class Ammo extends AbstractActor implements Usable<Ripley>, Collectible {
+public class Ammo extends BreakableTool<Armed> implements Collectible {
 
     public Ammo() {
-        setAnimation(new Animation("sprites/ammo.png", 16, 16));
+        super(50);
+
+        setAnimation(new Animation(
+            "sprites/ammo.png",
+            16, 16,
+            0.1f
+        ));
     }
 
     @Override
-    public void useWith(Ripley actor) {
-        if (actor == null) return;
-        if (actor.getAmmo() >= 500) return;
+    public void useWith(Armed armed) {
+        if (armed == null || armed.getFirearm() == null) return;
 
-        actor.setAmmo(actor.getAmmo() + 50);
-
-        if (getScene() != null) {
-            getScene().removeActor(this);
+        if (getRemainingUses() > 0) {
+            armed.getFirearm().reload(50);
+            super.useWith(armed);
         }
     }
 
     @Override
-    public Class<Ripley> getUsingActorClass() {
-        return Ripley.class;
+    public Class<Armed> getUsingActorClass() {
+        return Armed.class;
     }
 }

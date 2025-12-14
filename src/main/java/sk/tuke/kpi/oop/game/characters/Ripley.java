@@ -7,8 +7,10 @@ import sk.tuke.kpi.gamelib.messages.Topic;
 import sk.tuke.kpi.oop.game.Keeper;
 import sk.tuke.kpi.oop.game.items.Backpack;
 import sk.tuke.kpi.gamelib.GameApplication;
+import sk.tuke.kpi.oop.game.weapons.Firearm;
+import sk.tuke.kpi.oop.game.weapons.Gun;
 
-public class Ripley extends AbstractActor implements Movable, Keeper<Ripley>, Alive {
+public class Ripley extends AbstractActor implements Movable, Keeper<Ripley>, Alive, Armed {
 
     public static final Topic<Ripley> RIPLEY_DIED = Topic.create("ripley died", Ripley.class);
 
@@ -18,12 +20,14 @@ public class Ripley extends AbstractActor implements Movable, Keeper<Ripley>, Al
     private Health health;
     private int ammo;
     private final Backpack backpack;
+    private Firearm firearm;
 
     public Ripley() {
         super("Ellen");
         this.speed = 2;
         this.health = new Health(100);
         this.ammo = 0;
+        this.firearm = new Gun(50, 500);
 
         this.animation = new Animation(
             "sprites/player.png",
@@ -86,6 +90,16 @@ public class Ripley extends AbstractActor implements Movable, Keeper<Ripley>, Al
     }
 
     @Override
+    public Firearm getFirearm() {
+        return firearm;
+    }
+
+    @Override
+    public void setFirearm(Firearm weapon) {
+        this.firearm = weapon;
+    }
+
+    @Override
     public Backpack getBackpack() {
         return backpack;
     }
@@ -97,7 +111,7 @@ public class Ripley extends AbstractActor implements Movable, Keeper<Ripley>, Al
         int y = windowHeight - GameApplication.STATUS_LINE_OFFSET - 20;
 
         scene.getGame().getOverlay().drawText(
-            "Health: " + health.getValue() + "   Ammo: " + ammo,
+            "Health: " + health.getValue() + "   Ammo: " + firearm.getAmmo(),
             10,
             y
         );

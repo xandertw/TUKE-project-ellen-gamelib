@@ -7,20 +7,31 @@ import sk.tuke.kpi.gamelib.graphics.Animation;
 import sk.tuke.kpi.gamelib.actions.Invoke;
 import sk.tuke.kpi.gamelib.actions.ActionSequence;
 import sk.tuke.kpi.gamelib.actions.Wait;
+import sk.tuke.kpi.oop.game.behaviours.Behaviour;
 
 public class Alien extends AbstractActor implements Movable, Enemy, Alive {
 
     private final Animation animation;
     private int speed;
     private Health health;
+    private Behaviour<? super Alien> behaviour;
 
     public Alien() {
-        this(100);
+        this(100, null);
     }
 
     public Alien(int healthValue) {
+        this(healthValue, null);
+    }
+
+    public Alien(Behaviour<? super Alien> behaviour) {
+        this(100, behaviour);
+    }
+
+    public Alien(int healthValue, Behaviour<? super Alien> behaviour) {
         this.speed = 1;
         this.health = new Health(healthValue);
+        this.behaviour = behaviour;
 
         this.animation = new Animation(
             "sprites/alien.png",
@@ -63,11 +74,17 @@ public class Alien extends AbstractActor implements Movable, Enemy, Alive {
     @Override
     public void addedToScene(Scene scene) {
         super.addedToScene(scene);
+
+        if (behaviour != null) {
+            behaviour.setUp(this);
+        }
+
         drainHealthLoop();
     }
 
     private void drainHealthLoop() {
         new ActionSequence<>(
+            new Wait<>(0.1f),
             new Invoke<>(() -> {
                 if (getScene() == null) return;
 
@@ -79,7 +96,6 @@ public class Alien extends AbstractActor implements Movable, Enemy, Alive {
                     }
                 }
             }),
-            new Wait<>(1),
             new Invoke<>(this::drainHealthLoop)
         ).scheduleFor(this);
     }

@@ -2,36 +2,34 @@ package sk.tuke.kpi.oop.game.openables;
 
 public class LockedDoor extends Door {
 
-    private boolean locked;
+    private boolean isLocked;
 
     public LockedDoor() {
-        super();
-        this.locked = true;
+        this("Locked door", Orientation.VERTICAL);
     }
 
-    public void lock() {
-        this.locked = true;
-        close();
-    }
-
-    public void unlock() {
-        this.locked = false;
-        open();
-    }
-
-    public boolean isLocked() {
-        return locked;
+    public LockedDoor(String name, Orientation orientation) {
+        super(name, orientation);
+        this.isLocked = true;
     }
 
     @Override
     public void open() {
-        if (locked) return;
-        super.open();
+        if (!isLocked) {
+            super.open();
+        }
     }
 
-    @Override
-    public void close() {
-        if (locked) return;
-        super.close();
+    public void unlock() {
+        isLocked = false;
+    }
+
+    public void lock() {
+        isLocked = true;
+        close();
+    }
+
+    public boolean isLocked() {
+        return isLocked;
     }
 }

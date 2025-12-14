@@ -6,24 +6,28 @@ import sk.tuke.kpi.gamelib.Actor;
 import sk.tuke.kpi.gamelib.ActorFactory;
 import sk.tuke.kpi.gamelib.Scene;
 import sk.tuke.kpi.gamelib.SceneListener;
-import sk.tuke.kpi.gamelib.World;
-import sk.tuke.kpi.gamelib.actions.ActionSequence;
-import sk.tuke.kpi.gamelib.actions.Invoke;
 import sk.tuke.kpi.oop.game.characters.Ripley;
 import sk.tuke.kpi.oop.game.characters.Alien;
 import sk.tuke.kpi.oop.game.characters.MotherAlien;
-import sk.tuke.kpi.oop.game.characters.Direction;
-import sk.tuke.kpi.oop.game.actions.Move;
 import sk.tuke.kpi.oop.game.controllers.MovableController;
 import sk.tuke.kpi.oop.game.controllers.KeeperController;
+import sk.tuke.kpi.oop.game.controllers.ShooterController;
 import sk.tuke.kpi.oop.game.items.Ammo;
 import sk.tuke.kpi.oop.game.items.Energy;
-
-import java.util.Random;
+import sk.tuke.kpi.oop.game.items.Usable;
+import sk.tuke.kpi.oop.game.actions.Use;
+import sk.tuke.kpi.oop.game.Reactor;
+import sk.tuke.kpi.oop.game.Cooler;
+import sk.tuke.kpi.oop.game.Ventilator;
+import sk.tuke.kpi.oop.game.openables.Door;
+import sk.tuke.kpi.oop.game.behaviours.RandomlyMoving;
+import sk.tuke.kpi.oop.game.behaviours.Observing;
+import sk.tuke.kpi.oop.game.SpawnPoint;
 
 public class EscapeRoom implements SceneListener {
 
-    private final Random random = new Random();
+    private boolean ripleyDied = false;
+    private boolean gameWon = false;
 
     public static class Factory implements ActorFactory {
 
@@ -35,13 +39,55 @@ public class EscapeRoom implements SceneListener {
                 case "ellen":
                     return new Ripley();
                 case "alien":
-                    return new Alien();
+                    if ("running".equals(type)) {
+                        return new Alien(new RandomlyMoving());
+                    } else if ("waiting1".equals(type)) {
+                        return new Alien(
+                            new Observing<>(
+                                Door.DOOR_OPENED,
+                                door -> door.getName().equals("front door"),
+                                new RandomlyMoving()
+                            )
+                        );
+                    } else if ("waiting2".equals(type)) {
+                        return new Alien(
+                            new Observing<>(
+                                Door.DOOR_OPENED,
+                                door -> door.getName().equals("back door"),
+                                new RandomlyMoving()
+                            )
+                        );
+                    } else {
+                        return new Alien(null);
+                    }
                 case "alien mother":
-                    return new MotherAlien();
+                    return new MotherAlien(
+                        new Observing<>(
+                            Door.DOOR_OPENED,
+                            door -> door.getName().equals("back door"),
+                            new RandomlyMoving()
+                        )
+                    );
                 case "ammo":
                     return new Ammo();
                 case "energy":
                     return new Energy();
+                case "reactor":
+                    return new Reactor();
+                case "cooler":
+                    return new Cooler(null);
+                case "ventilator":
+                    return new Ventilator();
+                case "front door":
+                case "back door":
+                case "exit door":
+                    if ("vertical".equals(type)) {
+                        return new Door(name, Door.Orientation.VERTICAL);
+                    }
+                    if ("horizontal".equals(type)) {
+                        return new Door(name, Door.Orientation.HORIZONTAL);
+                    }
+                    return new Door(name, Door.Orientation.VERTICAL);
                 default:
                     return null;
             }
@@ -50,35 +96,63 @@ public class EscapeRoom implements SceneListener {
 
     @Override
     public void sceneCreated(@NotNull Scene scene) {
-        scene.getMessageBus().subscribe(World.ACTOR_ADDED_TOPIC, (actor) -> {
-            if (actor instanceof Alien) {
-                moveAlienRandomly((Alien) actor);
-            }
-        });
-    }
-
-    private void moveAlienRandomly(Alien alien) {
-        Direction[] directions = Direction.values();
-        Direction randomDirection = directions[random.nextInt(directions.length)];
-        float randomDuration = random.nextFloat() * 2 + 1;
-
-        new ActionSequence<>(
-            new Move(randomDirection, randomDuration),
-            new Invoke<>(() -> moveAlienRandomly(alien))
-        ).scheduleFor(alien);
     }
 
     @Override
     public void sceneInitialized(@NotNull Scene scene) {
         Ripley ripley = scene.getFirstActorByType(Ripley.class);
-        if (ripley != null) {
-            System.out.println("Ripley found at: " + ripley.getPosX() + ", " + ripley.getPosY());
-            scene.follow(ripley);
-            scene.getInput().registerListener(new MovableController(ripley));
-            scene.getInput().registerListener(new KeeperController(ripley));
-            scene.getGame().pushActorContainer(ripley.getBackpack());
-        } else {
-            System.out.println("Ripley NOT found!");
+        if (ripley == null) return;
+
+        SpawnPoint spawn = new SpawnPoint(3);
+        scene.addActor(spawn, 256, 256);
+
+        scene.follow(ripley);
+        scene.getInput().registerListener(new MovableController(ripley));
+        scene.getInput().registerListener(new KeeperController(ripley));
+        scene.getInput().registerListener(new ShooterController(ripley));
+        scene.getGame().pushActorContainer(ripley.getBackpack());
+
+        scene.getMessageBus().subscribe(Ripley.RIPLEY_DIED, r -> ripleyDied = true);
+
+        scene.getMessageBus().subscribe(Door.DOOR_OPENED, door -> {
+            if (door.getName().equals("exit door")) {
+                gameWon = true;
+            }
+        });
+    }
+
+    @Override
+    public void sceneUpdating(@NotNull Scene scene) {
+        if (gameWon) {
+            int w = scene.getGame().getWindowSetup().getWidth();
+            int h = scene.getGame().getWindowSetup().getHeight();
+            scene.getGame().getOverlay().drawText("WELL DONE!", w / 2 - 60, h / 2);
+            return;
+        }
+
+        if (ripleyDied) {
+            int w = scene.getGame().getWindowSetup().getWidth();
+            int h = scene.getGame().getWindowSetup().getHeight();
+            scene.getGame().getOverlay().drawText("GAME OVER", w / 2 - 50, h / 2);
+            return;
+        }
+
+        Ripley ripley = scene.getFirstActorByType(Ripley.class);
+        if (ripley == null) return;
+
+        ripley.showRipleyState(scene);
+
+        if (ripley.getHealth().getValue() >= 100) return;
+
+        for (Actor actor : scene.getActors()) {
+            if (actor instanceof Energy || actor instanceof Ammo) {
+                if (ripley.intersects(actor)) {
+                    @SuppressWarnings("unchecked")
+                    Usable<Ripley> u = (Usable<Ripley>) actor;
+                    new Use<>(u).scheduleFor(ripley);
+                    break;
+                }
+            }
         }
     }
 }
