@@ -5,7 +5,7 @@ import sk.tuke.kpi.gamelib.framework.actions.AbstractAction;
 import sk.tuke.kpi.oop.game.Keeper;
 import sk.tuke.kpi.oop.game.items.Backpack;
 
-public class Shift<K extends Keeper<? extends Actor>> extends AbstractAction<K> {
+public class Shift<K extends Keeper> extends AbstractAction<K> {
 
     public Shift() {
     }

@@ -7,7 +7,7 @@ import sk.tuke.kpi.oop.game.Keeper;
 import sk.tuke.kpi.oop.game.items.Backpack;
 import sk.tuke.kpi.oop.game.items.Collectible;
 
-public class Take<K extends Keeper<? extends Actor>> extends AbstractAction<K> {
+public class Take<K extends Keeper> extends AbstractAction<K> {
 
     public Take() {
     }
