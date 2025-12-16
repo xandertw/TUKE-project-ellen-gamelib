@@ -18,9 +18,9 @@ import sk.tuke.kpi.oop.game.openables.Door;
 
 public class KeeperController implements KeyboardListener {
 
-    private final Keeper<?> keeper;
+    private final Keeper keeper;
 
-    public KeeperController(Keeper<?> keeper) {
+    public KeeperController(Keeper keeper) {
         this.keeper = keeper;
     }
 

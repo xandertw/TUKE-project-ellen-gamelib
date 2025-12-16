@@ -10,7 +10,7 @@ import sk.tuke.kpi.gamelib.GameApplication;
 import sk.tuke.kpi.oop.game.weapons.Firearm;
 import sk.tuke.kpi.oop.game.weapons.Gun;
 
-public class Ripley extends AbstractActor implements Movable, Keeper<Ripley>, Alive, Armed {
+public class Ripley extends AbstractActor implements Movable, Keeper, Alive, Armed {
 
     public static final Topic<Ripley> RIPLEY_DIED = Topic.create("ripley died", Ripley.class);
 
