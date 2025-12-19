@@ -42,9 +42,20 @@ public class KeeperController implements KeyboardListener {
                 new Shift<>().scheduleFor(keeper);
                 break;
 
-            case U:
-                new Use<>(null).scheduleForIntersectingWith((Actor) keeper);
+            case U: {
+                Actor keeperActor = (Actor) keeper;
+                if (keeperActor.getScene() == null) break;
+
+                for (Actor a : keeperActor.getScene().getActors()) {
+                    if (a instanceof Usable && keeperActor.intersects(a)) {
+                        @SuppressWarnings("unchecked")
+                        Usable<Actor> usable = (Usable<Actor>) a;
+                        new Use<>(usable).scheduleForIntersectingWith(keeperActor);
+                        break;
+                    }
+                }
                 break;
+            }
 
             case B:
                 Collectible item = keeper.getBackpack().peek();

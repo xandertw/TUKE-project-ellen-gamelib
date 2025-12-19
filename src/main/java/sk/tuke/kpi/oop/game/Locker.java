@@ -1,12 +1,10 @@
 package sk.tuke.kpi.oop.game;
 
-import sk.tuke.kpi.gamelib.Actor;
 import sk.tuke.kpi.gamelib.framework.AbstractActor;
 import sk.tuke.kpi.gamelib.graphics.Animation;
 import sk.tuke.kpi.oop.game.characters.Ripley;
-import sk.tuke.kpi.oop.game.items.Usable;
 import sk.tuke.kpi.oop.game.items.AccessCard;
-import sk.tuke.kpi.oop.game.weapons.Firearm;
+import sk.tuke.kpi.oop.game.items.Usable;
 
 public class Locker extends AbstractActor implements Usable<Ripley> {
 
@@ -19,22 +17,14 @@ public class Locker extends AbstractActor implements Usable<Ripley> {
 
     @Override
     public void useWith(Ripley ripley) {
-        if (used) return;
-        if (ripley == null) return;
+        if (used || ripley == null) return;
 
-        AccessCard key = new AccessCard();
-        ripley.getBackpack().add(key);
-
+        ripley.getBackpack().add(new AccessCard());
         used = true;
     }
 
     @Override
     public Class<Ripley> getUsingActorClass() {
         return Ripley.class;
-    }
-
-    public static interface Armed extends Actor {
-        Firearm getFirearm();
-        void setFirearm(Firearm weapon);
     }
 }

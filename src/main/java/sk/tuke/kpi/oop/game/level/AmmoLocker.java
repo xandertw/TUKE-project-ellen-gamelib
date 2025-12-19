@@ -3,8 +3,8 @@ package sk.tuke.kpi.oop.game;
 import sk.tuke.kpi.gamelib.framework.AbstractActor;
 import sk.tuke.kpi.gamelib.graphics.Animation;
 import sk.tuke.kpi.oop.game.characters.Ripley;
-import sk.tuke.kpi.oop.game.items.Usable;
 import sk.tuke.kpi.oop.game.items.Ammo;
+import sk.tuke.kpi.oop.game.items.Usable;
 
 public class AmmoLocker extends AbstractActor implements Usable<Ripley> {
 
@@ -17,13 +17,14 @@ public class AmmoLocker extends AbstractActor implements Usable<Ripley> {
 
     @Override
     public void useWith(Ripley ripley) {
-        if (used) return;
-        if (ripley == null) return;
+        if (used || ripley == null) return;
 
         Ammo ammo = new Ammo();
-        ammo.useWith(ripley);
 
-        used = true;
+        if (ripley instanceof Armed) {
+            ammo.useWith((Armed) ripley);
+            used = true;
+        }
     }
 
     @Override

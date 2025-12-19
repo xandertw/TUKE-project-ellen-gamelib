@@ -17,9 +17,7 @@ public class Use<A extends Actor> extends AbstractAction<A> {
 
     @Override
     public void execute(float deltaTime) {
-        if (isDone()) {
-            return;
-        }
+        if (isDone()) return;
 
         A actor = getActor();
         if (actor == null) {
@@ -27,27 +25,36 @@ public class Use<A extends Actor> extends AbstractAction<A> {
             return;
         }
 
-        usable.useWith(actor);
+        if (usable != null) {
+            usable.useWith(actor);
+        }
         setDone(true);
     }
 
     public Disposable scheduleForIntersectingWith(Actor mediatingActor) {
-        Scene scene = mediatingActor.getScene();
-        if (scene == null) {
+        try {
+            if (usable == null) return null;
+            if (mediatingActor == null) return null;
+
+            Scene scene = mediatingActor.getScene();
+            if (scene == null) return null;
+
+            Class<A> usingActorClass = usable.getUsingActorClass();
+            if (usingActorClass == null) return null;
+
+            if (usingActorClass.isInstance(mediatingActor)) {
+                return this.scheduleFor(usingActorClass.cast(mediatingActor));
+            }
+
+            for (Actor actor : scene.getActors()) {
+                if (actor == null) continue;
+                if (mediatingActor.intersects(actor) && usingActorClass.isInstance(actor)) {
+                    return this.scheduleFor(usingActorClass.cast(actor));
+                }
+            }
+            return null;
+        } catch (Exception e) {
             return null;
         }
-
-        Class<A> usingActorClass = usable.getUsingActorClass();
-
-        if (usingActorClass.isInstance(mediatingActor)) {
-            return this.scheduleFor(usingActorClass.cast(mediatingActor));
-        }
-
-        for (Actor actor : scene.getActors()) {
-            if (mediatingActor.intersects(actor) && usingActorClass.isInstance(actor)) {
-                return this.scheduleFor(usingActorClass.cast(actor));
-            }
-        }
-        return null;
     }
 }

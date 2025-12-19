@@ -6,13 +6,13 @@ import sk.tuke.kpi.gamelib.graphics.Animation;
 import sk.tuke.kpi.gamelib.messages.Topic;
 import sk.tuke.kpi.oop.game.Direction;
 import sk.tuke.kpi.oop.game.Keeper;
-import sk.tuke.kpi.oop.game.Locker;
 import sk.tuke.kpi.oop.game.items.Backpack;
 import sk.tuke.kpi.gamelib.GameApplication;
 import sk.tuke.kpi.oop.game.weapons.Firearm;
 import sk.tuke.kpi.oop.game.weapons.Gun;
+import sk.tuke.kpi.oop.game.Armed;
 
-public class Ripley extends AbstractActor implements Keeper.Movable, Keeper, Alive, Locker.Armed {
+public class Ripley extends AbstractActor implements Keeper.Movable, Keeper, Alive, Armed {
 
     public static final Topic<Ripley> RIPLEY_DIED = Topic.create("ripley died", Ripley.class);
 
