@@ -3,15 +3,12 @@ package sk.tuke.kpi.oop.game.actions;
 import sk.tuke.kpi.gamelib.Actor;
 import sk.tuke.kpi.gamelib.Scene;
 import sk.tuke.kpi.gamelib.framework.actions.AbstractAction;
-import sk.tuke.kpi.oop.game.Armed;
 import sk.tuke.kpi.oop.game.Direction;
+import sk.tuke.kpi.oop.game.Keeper;
 import sk.tuke.kpi.oop.game.weapons.Bullet;
 import sk.tuke.kpi.oop.game.weapons.Fireable;
 
-public class Fire<A extends Armed> extends AbstractAction<A> {
-
-    public Fire() {
-    }
+public class Fire<A extends Keeper.Armed> extends AbstractAction<A> {
 
     @Override
     public void execute(float deltaTime) {

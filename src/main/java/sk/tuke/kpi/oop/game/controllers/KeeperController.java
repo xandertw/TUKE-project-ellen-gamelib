@@ -8,9 +8,9 @@ import sk.tuke.kpi.oop.game.actions.Drop;
 import sk.tuke.kpi.oop.game.actions.Shift;
 import sk.tuke.kpi.oop.game.actions.Take;
 import sk.tuke.kpi.oop.game.actions.Use;
-import sk.tuke.kpi.oop.game.items.Usable;
-import sk.tuke.kpi.oop.game.items.Collectible;
 import sk.tuke.kpi.oop.game.characters.Ripley;
+import sk.tuke.kpi.oop.game.items.Collectible;
+import sk.tuke.kpi.oop.game.items.Usable;
 
 public class KeeperController implements KeyboardListener {
 
@@ -57,14 +57,16 @@ public class KeeperController implements KeyboardListener {
                 break;
             }
 
-            case B:
+            case B: {
                 Collectible item = keeper.getBackpack().peek();
-                if (item == null) break;
-                if (!(item instanceof Usable<?>)) break;
+                if (!(item instanceof Usable)) break;
 
-                Usable<?> usableItem = (Usable<?>) item;
+                @SuppressWarnings("unchecked")
+                Usable<Actor> usableItem = (Usable<Actor>) item;
+
                 new Use<>(usableItem).scheduleForIntersectingWith((Actor) keeper);
                 break;
+            }
 
             default:
                 break;
