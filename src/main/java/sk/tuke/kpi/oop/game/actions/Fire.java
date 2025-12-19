@@ -3,12 +3,12 @@ package sk.tuke.kpi.oop.game.actions;
 import sk.tuke.kpi.gamelib.Actor;
 import sk.tuke.kpi.gamelib.Scene;
 import sk.tuke.kpi.gamelib.framework.actions.AbstractAction;
-import sk.tuke.kpi.oop.game.characters.Armed;
-import sk.tuke.kpi.oop.game.characters.Direction;
+import sk.tuke.kpi.oop.game.Locker;
+import sk.tuke.kpi.oop.game.Direction;
 import sk.tuke.kpi.oop.game.weapons.Fireable;
 import sk.tuke.kpi.oop.game.weapons.Bullet;
 
-public class Fire<A extends Armed> extends AbstractAction<A> {
+public class Fire<A extends Locker.Armed> extends AbstractAction<A> {
 
     public Fire() {
     }

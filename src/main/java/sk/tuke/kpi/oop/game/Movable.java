@@ -1,4 +1,4 @@
 package sk.tuke.kpi.oop.game;
 
-public interface Movable extends sk.tuke.kpi.oop.game.characters.Movable {
+public interface Movable extends Keeper.Movable {
 }

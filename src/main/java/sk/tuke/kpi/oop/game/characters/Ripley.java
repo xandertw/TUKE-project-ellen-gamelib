@@ -4,13 +4,15 @@ import sk.tuke.kpi.gamelib.Scene;
 import sk.tuke.kpi.gamelib.framework.AbstractActor;
 import sk.tuke.kpi.gamelib.graphics.Animation;
 import sk.tuke.kpi.gamelib.messages.Topic;
+import sk.tuke.kpi.oop.game.Direction;
 import sk.tuke.kpi.oop.game.Keeper;
+import sk.tuke.kpi.oop.game.Locker;
 import sk.tuke.kpi.oop.game.items.Backpack;
 import sk.tuke.kpi.gamelib.GameApplication;
 import sk.tuke.kpi.oop.game.weapons.Firearm;
 import sk.tuke.kpi.oop.game.weapons.Gun;
 
-public class Ripley extends AbstractActor implements Movable, Keeper, Alive, Armed {
+public class Ripley extends AbstractActor implements Keeper.Movable, Keeper, Alive, Locker.Armed {
 
     public static final Topic<Ripley> RIPLEY_DIED = Topic.create("ripley died", Ripley.class);
 
@@ -27,7 +29,7 @@ public class Ripley extends AbstractActor implements Movable, Keeper, Alive, Arm
         this.speed = 2;
         this.health = new Health(100);
         this.ammo = 0;
-        this.firearm = new Gun(50, 500);
+        this.firearm = new Gun(0, 500);
 
         this.animation = new Animation(
             "sprites/player.png",

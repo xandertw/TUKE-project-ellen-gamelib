@@ -3,13 +3,13 @@ package sk.tuke.kpi.oop.game.actions;
 import sk.tuke.kpi.gamelib.Actor;
 import sk.tuke.kpi.gamelib.Scene;
 import sk.tuke.kpi.gamelib.actions.Action;
-import sk.tuke.kpi.oop.game.characters.Direction;
-import sk.tuke.kpi.oop.game.characters.Movable;
+import sk.tuke.kpi.oop.game.Direction;
+import sk.tuke.kpi.oop.game.Keeper;
 import sk.tuke.kpi.oop.game.openables.Door;
 
-public class Move implements Action<Movable> {
+public class Move implements Action<Keeper.Movable> {
 
-    private Movable actor;
+    private Keeper.Movable actor;
     private final Direction direction;
     private final float duration;
 
@@ -30,12 +30,12 @@ public class Move implements Action<Movable> {
     }
 
     @Override
-    public Movable getActor() {
+    public Keeper.Movable getActor() {
         return actor;
     }
 
     @Override
-    public void setActor(Movable actor) {
+    public void setActor(Keeper.Movable actor) {
         this.actor = actor;
     }
 

@@ -6,24 +6,17 @@ import sk.tuke.kpi.gamelib.GameApplication;
 import sk.tuke.kpi.gamelib.World;
 import sk.tuke.kpi.gamelib.Input;
 import sk.tuke.kpi.gamelib.backends.lwjgl.LwjglBackend;
-import sk.tuke.kpi.oop.game.scenarios.EscapeRoom;
+import sk.tuke.kpi.oop.game.scenarios.Level;
 
 public class Main {
     public static void main(String[] args) {
         Game game = new GameApplication(new LwjglBackend());
 
-        Scene escapeRoom = new World(
-            "escape-room",
-            "maps/escape-room.tmx",
-            new EscapeRoom.Factory()
-        );
+        Scene myLevel = new World("my-level", "maps/level.tmx");
+        myLevel.addListener(new Level());
 
-        escapeRoom.addListener(new EscapeRoom());
-
-        game.addScene(escapeRoom);
-
+        game.addScene(myLevel);
         game.getInput().onKeyPressed(Input.Key.ESCAPE, game::stop);
-
         game.start();
     }
 }

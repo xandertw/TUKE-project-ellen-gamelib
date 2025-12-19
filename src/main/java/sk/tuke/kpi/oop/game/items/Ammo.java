@@ -1,9 +1,9 @@
 package sk.tuke.kpi.oop.game.items;
 
 import sk.tuke.kpi.gamelib.graphics.Animation;
-import sk.tuke.kpi.oop.game.characters.Armed;
+import sk.tuke.kpi.oop.game.Locker;
 
-public class Ammo extends BreakableTool<Armed> implements Collectible {
+public class Ammo extends BreakableTool<Locker.Armed> implements Collectible {
 
     public Ammo() {
         super(50);
@@ -16,17 +16,17 @@ public class Ammo extends BreakableTool<Armed> implements Collectible {
     }
 
     @Override
-    public void useWith(Armed armed) {
+    public void useWith(Locker.Armed armed) {
         if (armed == null || armed.getFirearm() == null) return;
 
         if (getRemainingUses() > 0) {
-            armed.getFirearm().reload(50);
+            armed.getFirearm().reload(15);
             super.useWith(armed);
         }
     }
 
     @Override
-    public Class<Armed> getUsingActorClass() {
-        return Armed.class;
+    public Class<Locker.Armed> getUsingActorClass() {
+        return Locker.Armed.class;
     }
 }

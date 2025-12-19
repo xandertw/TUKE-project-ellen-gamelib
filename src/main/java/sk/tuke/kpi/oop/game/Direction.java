@@ -1,4 +1,4 @@
-package sk.tuke.kpi.oop.game.characters;
+package sk.tuke.kpi.oop.game;
 
 public enum Direction {
     NORTH(0, 1),

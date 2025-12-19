@@ -2,14 +2,14 @@ package sk.tuke.kpi.oop.game.controllers;
 
 import sk.tuke.kpi.gamelib.Input;
 import sk.tuke.kpi.gamelib.KeyboardListener;
+import sk.tuke.kpi.oop.game.Locker;
 import sk.tuke.kpi.oop.game.actions.Fire;
-import sk.tuke.kpi.oop.game.characters.Armed;
 
 public class ShooterController implements KeyboardListener {
 
-    private final Armed actor;
+    private final Locker.Armed actor;
 
-    public ShooterController(Armed actor) {
+    public ShooterController(Locker.Armed actor) {
         this.actor = actor;
     }
 

@@ -1,18 +1,14 @@
 package sk.tuke.kpi.oop.game.characters;
 
-import sk.tuke.kpi.gamelib.Scene;
-import sk.tuke.kpi.gamelib.Actor;
 import sk.tuke.kpi.gamelib.framework.AbstractActor;
 import sk.tuke.kpi.gamelib.graphics.Animation;
 import sk.tuke.kpi.gamelib.actions.Invoke;
-import sk.tuke.kpi.gamelib.actions.ActionSequence;
-import sk.tuke.kpi.gamelib.actions.Wait;
+import sk.tuke.kpi.gamelib.actions.When;
 import sk.tuke.kpi.oop.game.behaviours.Behaviour;
+import sk.tuke.kpi.oop.game.Direction;
 
-public class Alien extends AbstractActor implements Movable, Enemy, Alive {
+public class Alien extends AbstractActor implements sk.tuke.kpi.oop.game.Movable, Alive, Enemy {
 
-    private final Animation animation;
-    private int speed;
     private Health health;
     private Behaviour<? super Alien> behaviour;
 
@@ -20,50 +16,43 @@ public class Alien extends AbstractActor implements Movable, Enemy, Alive {
         this(100, null);
     }
 
-    public Alien(int healthValue) {
-        this(healthValue, null);
+    public Alien(int health) {
+        this(health, null);
     }
 
     public Alien(Behaviour<? super Alien> behaviour) {
         this(100, behaviour);
     }
 
-    public Alien(int healthValue, Behaviour<? super Alien> behaviour) {
-        this.speed = 1;
-        this.health = new Health(healthValue);
+    public Alien(int health, Behaviour<? super Alien> behaviour) {
+        this.health = new Health(health);
         this.behaviour = behaviour;
+        setAnimation(new Animation("sprites/alien.png", 32, 32, 0.1f, Animation.PlayMode.LOOP_PINGPONG));
+    }
 
-        this.animation = new Animation(
-            "sprites/alien.png",
-            32, 32,
-            0.1f,
-            Animation.PlayMode.LOOP_PINGPONG
-        );
+    @Override
+    public void addedToScene(sk.tuke.kpi.gamelib.Scene scene) {
+        super.addedToScene(scene);
+        if (behaviour != null) {
+            behaviour.setUp(this);
+        }
 
-        setAnimation(animation);
-        animation.pause();
+        new When<>(
+            actor -> this.getScene() != null,
+            new Invoke<>(() -> damageNearbyAlive())
+        ).scheduleFor(this);
+    }
 
-        this.health.onFatigued(() -> {
-            if (getScene() != null) {
-                getScene().removeActor(this);
+    private void damageNearbyAlive() {
+        if (getScene() == null) return;
+
+        for (sk.tuke.kpi.gamelib.Actor actor : getScene().getActors()) {
+            if (actor instanceof Alive && !(actor instanceof Enemy)) {
+                if (this.intersects(actor)) {
+                    ((Alive) actor).getHealth().drain(1);
+                }
             }
-        });
-    }
-
-    @Override
-    public int getSpeed() {
-        return speed;
-    }
-
-    @Override
-    public void startedMoving(Direction direction) {
-        getAnimation().setRotation(direction.getAngle());
-        getAnimation().play();
-    }
-
-    @Override
-    public void stoppedMoving() {
-        getAnimation().pause();
+        }
     }
 
     @Override
@@ -72,31 +61,17 @@ public class Alien extends AbstractActor implements Movable, Enemy, Alive {
     }
 
     @Override
-    public void addedToScene(Scene scene) {
-        super.addedToScene(scene);
-
-        if (behaviour != null) {
-            behaviour.setUp(this);
-        }
-
-        drainHealthLoop();
+    public int getSpeed() {
+        return 1;
     }
 
-    private void drainHealthLoop() {
-        new ActionSequence<>(
-            new Wait<>(0.1f),
-            new Invoke<>(() -> {
-                if (getScene() == null) return;
+    @Override
+    public void startedMoving(Direction direction) {
+        setAnimation(new Animation("sprites/alien.png", 32, 32, 0.1f, Animation.PlayMode.LOOP_PINGPONG));
+    }
 
-                for (Actor actor : getScene().getActors()) {
-                    if (actor instanceof Alive && !(actor instanceof Enemy)) {
-                        if (this.intersects(actor)) {
-                            ((Alive) actor).getHealth().drain(1);
-                        }
-                    }
-                }
-            }),
-            new Invoke<>(this::drainHealthLoop)
-        ).scheduleFor(this);
+    @Override
+    public void stoppedMoving() {
+        setAnimation(new Animation("sprites/alien.png", 32, 32, 0.1f, Animation.PlayMode.LOOP_PINGPONG));
     }
 }
