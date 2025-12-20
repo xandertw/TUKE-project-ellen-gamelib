@@ -25,36 +25,42 @@ public class Use<A extends Actor> extends AbstractAction<A> {
             return;
         }
 
-        if (usable != null) {
-            usable.useWith(actor);
-        }
+        usable.useWith(actor);
         setDone(true);
     }
 
     public Disposable scheduleForIntersectingWith(Actor mediatingActor) {
-        try {
-            if (usable == null) return null;
-            if (mediatingActor == null) return null;
+        if (!isSchedulable(mediatingActor)) return null;
 
-            Scene scene = mediatingActor.getScene();
-            if (scene == null) return null;
+        Scene scene = mediatingActor.getScene();
+        Class<A> usingActorClass = usable.getUsingActorClass();
 
-            Class<A> usingActorClass = usable.getUsingActorClass();
-            if (usingActorClass == null) return null;
+        A target = findTargetActor(scene, mediatingActor, usingActorClass);
+        if (target == null) return null;
 
-            if (usingActorClass.isInstance(mediatingActor)) {
-                return this.scheduleFor(usingActorClass.cast(mediatingActor));
-            }
+        return scheduleFor(target);
+    }
 
-            for (Actor actor : scene.getActors()) {
-                if (actor == null) continue;
-                if (mediatingActor.intersects(actor) && usingActorClass.isInstance(actor)) {
-                    return this.scheduleFor(usingActorClass.cast(actor));
-                }
-            }
-            return null;
-        } catch (Exception e) {
-            return null;
+    private boolean isSchedulable(Actor mediatingActor) {
+        if (usable == null) return false;
+        if (mediatingActor == null) return false;
+        if (mediatingActor.getScene() == null) return false;
+        return usable.getUsingActorClass() != null;
+    }
+
+    private A findTargetActor(Scene scene, Actor mediatingActor, Class<A> usingActorClass) {
+        if (usingActorClass.isInstance(mediatingActor)) {
+            return usingActorClass.cast(mediatingActor);
         }
+        return findIntersectingActor(scene, mediatingActor, usingActorClass);
+    }
+
+    private A findIntersectingActor(Scene scene, Actor mediatingActor, Class<A> usingActorClass) {
+        for (Actor actor : scene.getActors()) {
+            if (actor != null && mediatingActor.intersects(actor) && usingActorClass.isInstance(actor)) {
+                return usingActorClass.cast(actor);
+            }
+        }
+        return null;
     }
 }

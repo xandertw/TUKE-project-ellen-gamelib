@@ -22,55 +22,81 @@ public class KeeperController implements KeyboardListener {
 
     @Override
     public void keyPressed(Input.Key key) {
-        if (keeper == null) return;
+        if (!canHandleInput()) return;
 
+        if (key == Input.Key.ENTER) {
+            take();
+            return;
+        }
+        if (key == Input.Key.BACKSPACE) {
+            drop();
+            return;
+        }
+        if (key == Input.Key.S) {
+            shift();
+            return;
+        }
+        if (key == Input.Key.U) {
+            useNearby();
+            return;
+        }
+        if (key == Input.Key.B) {
+            useFromBackpack();
+        }
+    }
+
+    private boolean canHandleInput() {
+        if (keeper == null) return false;
         if (keeper instanceof Ripley) {
-            Ripley ripley = (Ripley) keeper;
-            if (ripley.getHealth().getValue() <= 0) return;
+            return ((Ripley) keeper).getHealth().getValue() > 0;
         }
+        return true;
+    }
 
-        switch (key) {
-            case ENTER:
-                new Take<>().scheduleFor(keeper);
-                break;
+    private void take() {
+        new Take<>().scheduleFor(keeper);
+    }
 
-            case BACKSPACE:
-                new Drop<>().scheduleFor(keeper);
-                break;
+    private void drop() {
+        new Drop<>().scheduleFor(keeper);
+    }
 
-            case S:
-                new Shift<>().scheduleFor(keeper);
-                break;
+    private void shift() {
+        new Shift<>().scheduleFor(keeper);
+    }
 
-            case U: {
-                Actor keeperActor = (Actor) keeper;
-                if (keeperActor.getScene() == null) break;
+    private void useNearby() {
+        Actor keeperActor = asActor(keeper);
+        if (keeperActor == null) return;
+        if (keeperActor.getScene() == null) return;
 
-                for (Actor a : keeperActor.getScene().getActors()) {
-                    if (a instanceof Usable && keeperActor.intersects(a)) {
-                        @SuppressWarnings("unchecked")
-                        Usable<Actor> usable = (Usable<Actor>) a;
-                        new Use<>(usable).scheduleForIntersectingWith(keeperActor);
-                        break;
-                    }
-                }
-                break;
+        for (Actor a : keeperActor.getScene().getActors()) {
+            Usable<Actor> usable = asUsable(a);
+            if (usable != null && keeperActor.intersects(a)) {
+                new Use<>(usable).scheduleForIntersectingWith(keeperActor);
+                return;
             }
-
-            case B: {
-                Collectible item = keeper.getBackpack().peek();
-                if (!(item instanceof Usable)) break;
-
-                @SuppressWarnings("unchecked")
-                Usable<Actor> usableItem = (Usable<Actor>) item;
-
-                new Use<>(usableItem).scheduleForIntersectingWith((Actor) keeper);
-                break;
-            }
-
-            default:
-                break;
         }
+    }
+
+    private void useFromBackpack() {
+        Actor keeperActor = asActor(keeper);
+        if (keeperActor == null) return;
+
+        Collectible item = keeper.getBackpack().peek();
+        Usable<Actor> usableItem = asUsable(item);
+        if (usableItem == null) return;
+
+        new Use<>(usableItem).scheduleForIntersectingWith(keeperActor);
+    }
+
+    private Actor asActor(Object obj) {
+        return (obj instanceof Actor) ? (Actor) obj : null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private Usable<Actor> asUsable(Object obj) {
+        return (obj instanceof Usable) ? (Usable<Actor>) obj : null;
     }
 
     @Override

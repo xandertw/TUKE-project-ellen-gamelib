@@ -1,19 +1,20 @@
 package sk.tuke.kpi.oop.game;
 
-import sk.tuke.kpi.gamelib.Scene;
-import sk.tuke.kpi.gamelib.framework.AbstractActor;
-import sk.tuke.kpi.gamelib.graphics.Animation;
-import sk.tuke.kpi.gamelib.actions.Invoke;
-import sk.tuke.kpi.gamelib.actions.ActionSequence;
-import sk.tuke.kpi.gamelib.actions.Wait;
-import sk.tuke.kpi.gamelib.framework.actions.Loop;
 import sk.tuke.kpi.gamelib.Disposable;
+import sk.tuke.kpi.gamelib.Scene;
+import sk.tuke.kpi.gamelib.actions.ActionSequence;
+import sk.tuke.kpi.gamelib.actions.Invoke;
+import sk.tuke.kpi.gamelib.actions.Wait;
+import sk.tuke.kpi.gamelib.framework.AbstractActor;
+import sk.tuke.kpi.gamelib.framework.actions.Loop;
+import sk.tuke.kpi.gamelib.graphics.Animation;
+import sk.tuke.kpi.oop.game.behaviours.RandomlyMoving;
 import sk.tuke.kpi.oop.game.characters.Alien;
 import sk.tuke.kpi.oop.game.characters.Ripley;
 
 public class SpawnPoint extends AbstractActor {
 
-    private int maxAliens;
+    private final int maxAliens;
     private int spawnedCount;
     private boolean canSpawn;
     private Disposable checkDisposable;
@@ -46,32 +47,45 @@ public class SpawnPoint extends AbstractActor {
     }
 
     private void checkRipleyDistance() {
-        if (getScene() == null) return;
+        Scene scene = getScene();
+        if (scene == null) return;
 
-        Ripley ripley = getScene().getFirstActorByType(Ripley.class);
+        if (!canSpawn) return;
+        if (spawnedCount >= maxAliens) {
+            deactivate();
+            return;
+        }
+
+        Ripley ripley = scene.getFirstActorByType(Ripley.class);
         if (ripley == null) return;
 
-        int dx = ripley.getPosX() + ripley.getWidth() / 2 - (getPosX() + getWidth() / 2);
-        int dy = ripley.getPosY() + ripley.getHeight() / 2 - (getPosY() + getHeight() / 2);
+        int dx = (ripley.getPosX() + ripley.getWidth() / 2) - (getPosX() + getWidth() / 2);
+        int dy = (ripley.getPosY() + ripley.getHeight() / 2) - (getPosY() + getWidth() / 2);
         double distance = Math.sqrt(dx * dx + dy * dy);
 
-        if (distance <= 50 && canSpawn && spawnedCount < maxAliens) {
+        if (distance <= 50) {
             spawnAlien();
         }
     }
 
     private void spawnAlien() {
+        Scene scene = getScene();
+        if (scene == null) return;
+
+        if (!canSpawn) return;
         if (spawnedCount >= maxAliens) {
             deactivate();
             return;
         }
-        if (getScene() == null) return;
-        if (!canSpawn) return;
 
-        Alien alien = new Alien();
+        Alien alien = new Alien(new RandomlyMoving());
+        scene.addActor(alien, getPosX(), getPosY());
         spawnedCount++;
 
-        getScene().addActor(alien, getPosX(), getPosY());
+        if (spawnedCount >= maxAliens) {
+            deactivate();
+            return;
+        }
 
         canSpawn = false;
 
@@ -79,15 +93,12 @@ public class SpawnPoint extends AbstractActor {
             new Wait<>(3f),
             new Invoke<>(() -> canSpawn = true)
         ).scheduleFor(this);
-
-        if (spawnedCount >= maxAliens) {
-            deactivate();
-        }
     }
 
     private void deactivate() {
         if (checkDisposable != null) {
             checkDisposable.dispose();
+            checkDisposable = null;
         }
     }
 }
