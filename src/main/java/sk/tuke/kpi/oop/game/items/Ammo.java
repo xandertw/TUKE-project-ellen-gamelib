@@ -1,7 +1,7 @@
 package sk.tuke.kpi.oop.game.items;
 
 import sk.tuke.kpi.gamelib.graphics.Animation;
-import sk.tuke.kpi.oop.game.Armed;
+import sk.tuke.kpi.oop.game.characters.Armed;
 
 public class Ammo extends BreakableTool<Armed> implements Collectible {
 

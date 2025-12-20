@@ -42,17 +42,43 @@ public enum Direction {
     }
 
     public static Direction fromAngle(float angle) {
-        float normalized = angle % 360;
-        if (normalized < 0) normalized += 360;
+        float a = angle % 360f;
+        if (a < 0) a += 360f;
 
-        if (normalized >= 315 || normalized < 45) {
-            return NORTH;
-        } else if (normalized >= 45 && normalized < 135) {
-            return WEST;
-        } else if (normalized >= 135 && normalized < 225) {
-            return SOUTH;
-        } else {
-            return EAST;
+        if (a == 0f) return NORTH;
+        if (a == 45f) return NORTHWEST;
+        if (a == 90f) return WEST;
+        if (a == 135f) return SOUTHWEST;
+        if (a == 180f) return SOUTH;
+        if (a == 225f) return SOUTHEAST;
+        if (a == 270f) return EAST;
+        if (a == 315f) return NORTHEAST;
+
+        if (a > 315f || a < 45f) return NORTH;
+        if (a > 45f && a < 90f) return NORTHWEST;
+        if (a > 90f && a < 135f) return SOUTHWEST;
+        if (a > 135f && a < 180f) return SOUTH;
+        if (a > 180f && a < 225f) return SOUTHEAST;
+        if (a > 225f && a < 270f) return EAST;
+        if (a > 270f && a < 315f) return NORTHEAST;
+
+        return NONE;
+    }
+
+    public Direction combine(Direction other) {
+        if (other == null) return this;
+        int ndx = clamp(this.dx + other.dx);
+        int ndy = clamp(this.dy + other.dy);
+
+        for (Direction d : values()) {
+            if (d.dx == ndx && d.dy == ndy) return d;
         }
+        return NONE;
+    }
+
+    private static int clamp(int v) {
+        if (v > 1) return 1;
+        if (v < -1) return -1;
+        return v;
     }
 }

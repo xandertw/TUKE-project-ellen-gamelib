@@ -11,13 +11,18 @@ import sk.tuke.kpi.oop.game.characters.Alive;
 
 public class Bullet extends AbstractActor implements Fireable, Movable {
 
-    private final Animation animation;
     private int speed;
     private Actor shooter;
 
     public Bullet() {
         this.speed = 4;
-        this.animation = new Animation("sprites/bullet.png", 16, 16, 0.1f, Animation.PlayMode.LOOP_PINGPONG);
+        Animation animation = new Animation(
+            "sprites/bullet.png",
+            16,
+            16,
+            0.1f,
+            Animation.PlayMode.LOOP_PINGPONG
+        );
         setAnimation(animation);
     }
 
@@ -32,19 +37,24 @@ public class Bullet extends AbstractActor implements Fireable, Movable {
 
     @Override
     public void startedMoving(Direction direction) {
-        getAnimation().setRotation(direction.getAngle());
-        getAnimation().play();
+        Animation anim = getAnimation();
+        if (anim == null) return;
+        anim.setRotation(direction.getAngle());
+        anim.play();
     }
 
     @Override
     public void stoppedMoving() {
-        getAnimation().stop();
+        Animation anim = getAnimation();
+        if (anim == null) return;
+        anim.stop();
     }
 
     @Override
     public void collidedWithWall() {
-        if (getScene() != null) {
-            getScene().removeActor(this);
+        Scene scene = getScene();
+        if (scene != null) {
+            scene.removeActor(this);
         }
     }
 
@@ -55,13 +65,14 @@ public class Bullet extends AbstractActor implements Fireable, Movable {
     }
 
     private void checkCollisions() {
-        if (getScene() == null) return;
+        Scene scene = getScene();
+        if (scene == null) return;
 
-        for (Actor actor : getScene().getActors()) {
+        for (Actor actor : scene.getActors()) {
             if (actor == shooter) continue;
-            if (actor instanceof Alive && this.intersects(actor)) {
+            if (actor instanceof Alive && intersects(actor)) {
                 ((Alive) actor).getHealth().drain(15);
-                getScene().removeActor(this);
+                scene.removeActor(this);
                 return;
             }
         }

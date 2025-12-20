@@ -23,9 +23,7 @@ public class SpawnPoint extends AbstractActor {
         this.maxAliens = maxAliens;
         this.spawnedCount = 0;
         this.canSpawn = true;
-
-        Animation animation = new Animation("sprites/spawn.png", 16, 16);
-        setAnimation(animation);
+        setAnimation(new Animation("sprites/spawn.png", 16, 16));
     }
 
     public int getSpawnedCount() {
@@ -36,14 +34,12 @@ public class SpawnPoint extends AbstractActor {
     public void addedToScene(Scene scene) {
         super.addedToScene(scene);
 
-        Loop<SpawnPoint> checkLoop = new Loop<>(
+        checkDisposable = new Loop<>(
             new ActionSequence<>(
                 new Invoke<>(this::checkRipleyDistance),
                 new Wait<>(0.1f)
             )
-        );
-
-        checkDisposable = checkLoop.scheduleFor(this);
+        ).scheduleFor(this);
     }
 
     private void checkRipleyDistance() {
@@ -51,6 +47,7 @@ public class SpawnPoint extends AbstractActor {
         if (scene == null) return;
 
         if (!canSpawn) return;
+
         if (spawnedCount >= maxAliens) {
             deactivate();
             return;
@@ -59,11 +56,18 @@ public class SpawnPoint extends AbstractActor {
         Ripley ripley = scene.getFirstActorByType(Ripley.class);
         if (ripley == null) return;
 
-        int dx = (ripley.getPosX() + ripley.getWidth() / 2) - (getPosX() + getWidth() / 2);
-        int dy = (ripley.getPosY() + ripley.getHeight() / 2) - (getPosY() + getWidth() / 2);
+        int rx = ripley.getPosX() + ripley.getWidth() / 2;
+        int ry = ripley.getPosY() + ripley.getHeight() / 2;
+
+        int sx = getPosX() + getWidth() / 2;
+        int sy = getPosY() + getHeight() / 2;
+
+        int dx = rx - sx;
+        int dy = ry - sy;
+
         double distance = Math.sqrt(dx * dx + dy * dy);
 
-        if (distance <= 50) {
+        if (distance <= 100) {
             spawnAlien();
         }
     }
@@ -73,13 +77,13 @@ public class SpawnPoint extends AbstractActor {
         if (scene == null) return;
 
         if (!canSpawn) return;
+
         if (spawnedCount >= maxAliens) {
             deactivate();
             return;
         }
 
-        Alien alien = new Alien(new RandomlyMoving());
-        scene.addActor(alien, getPosX(), getPosY());
+        scene.addActor(new Alien(new RandomlyMoving()), getPosX(), getPosY());
         spawnedCount++;
 
         if (spawnedCount >= maxAliens) {
