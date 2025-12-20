@@ -1,37 +1,40 @@
 package sk.tuke.kpi.oop.game.characters;
 
+import sk.tuke.kpi.gamelib.GameApplication;
 import sk.tuke.kpi.gamelib.Scene;
 import sk.tuke.kpi.gamelib.framework.AbstractActor;
 import sk.tuke.kpi.gamelib.graphics.Animation;
 import sk.tuke.kpi.gamelib.messages.Topic;
+import sk.tuke.kpi.oop.game.characters.Armed;
 import sk.tuke.kpi.oop.game.Direction;
 import sk.tuke.kpi.oop.game.Keeper;
 import sk.tuke.kpi.oop.game.Movable;
 import sk.tuke.kpi.oop.game.items.Backpack;
-import sk.tuke.kpi.gamelib.GameApplication;
 import sk.tuke.kpi.oop.game.weapons.Firearm;
 import sk.tuke.kpi.oop.game.weapons.Gun;
 
 public class Ripley extends AbstractActor implements Movable, Keeper, Alive, Armed {
 
-    public static final Topic<Ripley> RIPLEY_DIED = Topic.create("ripley died", Ripley.class);
+    public static final Topic<Ripley> RIPLEY_DIED =
+        Topic.create("ripley died", Ripley.class);
 
-    private final Animation animation;
     private final Animation dieAnimation;
-    private int speed;
-    private Health health;
-    private int ammo;
+    private final Health health;
     private final Backpack backpack;
+
+    private int speed;
+    private int ammo;
     private Firearm firearm;
 
     public Ripley() {
         super("Ellen");
-        this.speed = 2;
-        this.health = new Health(100);
-        this.ammo = 0;
-        this.firearm = new Gun(0, 500);
 
-        this.animation = new Animation(
+        speed = 2;
+        health = new Health(100);
+        ammo = 0;
+        firearm = new Gun(0, 500);
+
+        Animation animation = new Animation(
             "sprites/player.png",
             32, 32,
             0.1f,
@@ -40,22 +43,23 @@ public class Ripley extends AbstractActor implements Movable, Keeper, Alive, Arm
         setAnimation(animation);
         animation.pause();
 
-        this.dieAnimation = new Animation(
+        dieAnimation = new Animation(
             "sprites/player_die.png",
             32, 32,
             0.1f,
             Animation.PlayMode.ONCE
         );
 
-        this.backpack = new Backpack("Ripley's backpack", 10);
+        backpack = new Backpack("Ripley's backpack", 10);
 
-        this.health.onFatigued(() -> {
-            if (getScene() != null) {
-                getScene().cancelActions(this);
-            }
-            setAnimation(dieAnimation);
-            if (getScene() != null) {
-                getScene().getMessageBus().publish(RIPLEY_DIED, this);
+        health.onFatigued(() -> {
+            Scene scene = getScene();
+            if (scene != null) {
+                scene.cancelActions(this);
+                setAnimation(dieAnimation);
+                scene.getMessageBus().publish(RIPLEY_DIED, this);
+            } else {
+                setAnimation(dieAnimation);
             }
         });
     }
@@ -86,9 +90,10 @@ public class Ripley extends AbstractActor implements Movable, Keeper, Alive, Arm
     }
 
     public void setAmmo(int value) {
-        if (value < 0) value = 0;
-        if (value > 500) value = 500;
-        this.ammo = value;
+        int newValue = value;
+        if (newValue < 0) newValue = 0;
+        if (newValue > 500) newValue = 500;
+        ammo = newValue;
     }
 
     @Override
@@ -98,7 +103,7 @@ public class Ripley extends AbstractActor implements Movable, Keeper, Alive, Arm
 
     @Override
     public void setFirearm(Firearm weapon) {
-        this.firearm = weapon;
+        firearm = weapon;
     }
 
     @Override
@@ -109,8 +114,8 @@ public class Ripley extends AbstractActor implements Movable, Keeper, Alive, Arm
     public void showRipleyState(Scene scene) {
         if (scene == null || scene.getGame() == null) return;
 
-        int windowHeight = scene.getGame().getWindowSetup().getHeight();
-        int y = windowHeight - GameApplication.STATUS_LINE_OFFSET - 20;
+        int y = scene.getGame().getWindowSetup().getHeight()
+            - GameApplication.STATUS_LINE_OFFSET - 20;
 
         scene.getGame().getOverlay().drawText(
             "Health: " + health.getValue() + "   Ammo: " + firearm.getAmmo(),
