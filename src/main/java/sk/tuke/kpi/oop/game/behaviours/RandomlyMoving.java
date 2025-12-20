@@ -20,12 +20,13 @@ public class RandomlyMoving implements Behaviour<Movable> {
         moveRandomly(actor);
     }
 
+    @SuppressWarnings("unchecked")
     private void moveRandomly(Movable actor) {
         Direction dir = getRandomDirection();
         float dur = getRandomDuration();
 
         new ActionSequence<>(
-            new Move(dir, dur),
+            new Move<>(dir, dur),
             new Wait<>(0.1f),
             new Invoke<>(() -> moveRandomly(actor))
         ).scheduleFor(actor);

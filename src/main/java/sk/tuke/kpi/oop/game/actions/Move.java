@@ -4,12 +4,12 @@ import sk.tuke.kpi.gamelib.Actor;
 import sk.tuke.kpi.gamelib.Scene;
 import sk.tuke.kpi.gamelib.actions.Action;
 import sk.tuke.kpi.oop.game.Direction;
-import sk.tuke.kpi.oop.game.Keeper;
+import sk.tuke.kpi.oop.game.Movable;
 import sk.tuke.kpi.oop.game.openables.Door;
 
-public class Move implements Action<Keeper.Movable> {
+public class Move<M extends Movable> implements Action<M> {
 
-    private Keeper.Movable actor;
+    private M actor;
     private final Direction direction;
     private final float duration;
 
@@ -30,12 +30,12 @@ public class Move implements Action<Keeper.Movable> {
     }
 
     @Override
-    public Keeper.Movable getActor() {
+    public M getActor() {
         return actor;
     }
 
     @Override
-    public void setActor(Keeper.Movable actor) {
+    public void setActor(M actor) {
         this.actor = actor;
     }
 
@@ -53,55 +53,52 @@ public class Move implements Action<Keeper.Movable> {
 
     @Override
     public void execute(float deltaTime) {
-        if (shouldSkipExecution()) {
+        if (done || direction == null) return;
+
+        if (actor == null) {
+            done = true;
             return;
         }
 
-        handleMovementStart();
-
-        int oldX = actor.getPosX();
-        int oldY = actor.getPosY();
-
-        moveActorInDirection();
-
-        if (isBlocked(oldX, oldY)) {
-            return;
+        if (actor instanceof Actor) {
+            if (((Actor) actor).getScene() == null) {
+                done = true;
+                return;
+            }
         }
 
-        updateElapsedTime(deltaTime);
-        checkDurationComplete();
-    }
-
-    private boolean shouldSkipExecution() {
-        return done || actor == null || direction == null;
-    }
-
-    private void handleMovementStart() {
         if (!started) {
             actor.startedMoving(direction);
             started = true;
         }
-    }
 
-    private void moveActorInDirection() {
-        int dx = direction.getDx() * actor.getSpeed();
-        int dy = direction.getDy() * actor.getSpeed();
-        int newX = actor.getPosX() + dx;
-        int newY = actor.getPosY() + dy;
-        actor.setPosition(newX, newY);
+        int oldX = ((Actor) actor).getPosX();
+        int oldY = ((Actor) actor).getPosY();
+
+        int dx = (int) (direction.getDx() * actor.getSpeed());
+        int dy = (int) (direction.getDy() * actor.getSpeed());
+        ((Actor) actor).setPosition(oldX + dx, oldY + dy);
+
+        if (isBlocked(oldX, oldY)) return;
+
+        elapsedTime += deltaTime;
+
+        if (duration == 0f || elapsedTime + 1e-5f >= duration) {
+            stopInternal();
+        }
     }
 
     private boolean isBlocked(int oldX, int oldY) {
-        Scene scene = actor.getScene();
-        if (scene == null) {
-            return false;
-        }
+        Scene scene = ((Actor) actor).getScene();
+        if (scene == null) return false;
 
         boolean blockedByWall = scene.getMap().intersectsWithWall((Actor) actor);
         boolean blockedByDoor = isBlockedByClosedDoor(scene);
 
         if (blockedByWall || blockedByDoor) {
-            handleCollision(oldX, oldY, blockedByWall);
+            ((Actor) actor).setPosition(oldX, oldY);
+            if (blockedByWall) actor.collidedWithWall();
+            stopInternal();
             return true;
         }
 
@@ -120,34 +117,13 @@ public class Move implements Action<Keeper.Movable> {
         return false;
     }
 
-    private void handleCollision(int oldX, int oldY, boolean wasWall) {
-        actor.setPosition(oldX, oldY);
-        if (wasWall) {
-            actor.collidedWithWall();
-        }
-        stopInternal();
-    }
-
-    private void updateElapsedTime(float deltaTime) {
-        elapsedTime += deltaTime;
-    }
-
-    private void checkDurationComplete() {
-        if (duration == 0f || elapsedTime + 1e-5f >= duration) {
-            stopInternal();
-        }
-    }
-
     private void stopInternal() {
         done = true;
-        if (actor != null) {
-            actor.stoppedMoving();
-        }
+        if (actor == null) return;
+        actor.stoppedMoving();
     }
 
     public void stop() {
-        if (!done) {
-            stopInternal();
-        }
+        if (!done) stopInternal();
     }
 }

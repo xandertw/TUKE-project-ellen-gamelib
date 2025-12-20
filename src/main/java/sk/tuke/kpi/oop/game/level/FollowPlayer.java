@@ -6,8 +6,8 @@ import sk.tuke.kpi.gamelib.actions.Wait;
 import sk.tuke.kpi.oop.game.Direction;
 import sk.tuke.kpi.oop.game.actions.Move;
 import sk.tuke.kpi.oop.game.behaviours.Behaviour;
-import sk.tuke.kpi.oop.game.characters.Ripley;
 import sk.tuke.kpi.oop.game.characters.Alien;
+import sk.tuke.kpi.oop.game.characters.Ripley;
 
 public class FollowPlayer implements Behaviour<Alien> {
 
@@ -17,6 +17,7 @@ public class FollowPlayer implements Behaviour<Alien> {
         followPlayer(actor);
     }
 
+    @SuppressWarnings("unchecked")
     private void followPlayer(Alien actor) {
         if (actor.getScene() == null) return;
 
@@ -40,7 +41,7 @@ public class FollowPlayer implements Behaviour<Alien> {
         }
 
         new ActionSequence<>(
-            new Move(direction, 0.65f),
+            new Move<>(direction, 0.65f),
             new Invoke<>(() -> followPlayer(actor))
         ).scheduleFor(actor);
     }

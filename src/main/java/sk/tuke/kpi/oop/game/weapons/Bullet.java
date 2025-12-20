@@ -1,15 +1,15 @@
 package sk.tuke.kpi.oop.game.weapons;
 
-import sk.tuke.kpi.gamelib.Scene;
 import sk.tuke.kpi.gamelib.Actor;
+import sk.tuke.kpi.gamelib.Scene;
+import sk.tuke.kpi.gamelib.actions.Invoke;
 import sk.tuke.kpi.gamelib.framework.AbstractActor;
 import sk.tuke.kpi.gamelib.graphics.Animation;
-import sk.tuke.kpi.oop.game.Keeper;
 import sk.tuke.kpi.oop.game.Direction;
+import sk.tuke.kpi.oop.game.Movable;
 import sk.tuke.kpi.oop.game.characters.Alive;
-import sk.tuke.kpi.gamelib.actions.Invoke;
 
-public class Bullet extends AbstractActor implements Fireable, Keeper.Movable {
+public class Bullet extends AbstractActor implements Fireable, Movable {
 
     private final Animation animation;
     private int speed;
