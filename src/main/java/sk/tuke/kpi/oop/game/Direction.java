@@ -30,50 +30,45 @@ public enum Direction {
     public float getAngle() {
         switch (this) {
             case NORTH: return 0f;
-            case EAST: return 270f;
-            case SOUTH: return 180f;
-            case WEST: return 90f;
-            case NORTHEAST: return 315f;
-            case SOUTHEAST: return 225f;
-            case SOUTHWEST: return 135f;
             case NORTHWEST: return 45f;
+            case WEST: return 90f;
+            case SOUTHWEST: return 135f;
+            case SOUTH: return 180f;
+            case SOUTHEAST: return 225f;
+            case EAST: return 270f;
+            case NORTHEAST: return 315f;
             default: return 0f;
         }
     }
 
-    public static Direction fromAngle(float angle) {
-        float a = angle % 360f;
-        if (a < 0) a += 360f;
-
-        if (a == 0f) return NORTH;
-        if (a == 45f) return NORTHWEST;
-        if (a == 90f) return WEST;
-        if (a == 135f) return SOUTHWEST;
-        if (a == 180f) return SOUTH;
-        if (a == 225f) return SOUTHEAST;
-        if (a == 270f) return EAST;
-        if (a == 315f) return NORTHEAST;
-
-        if (a > 315f || a < 45f) return NORTH;
-        if (a > 45f && a < 90f) return NORTHWEST;
-        if (a > 90f && a < 135f) return SOUTHWEST;
-        if (a > 135f && a < 180f) return SOUTH;
-        if (a > 180f && a < 225f) return SOUTHEAST;
-        if (a > 225f && a < 270f) return EAST;
-        if (a > 270f && a < 315f) return NORTHEAST;
-
-        return NONE;
-    }
-
     public Direction combine(Direction other) {
         if (other == null) return this;
+        if (this == NONE) return other;
+        if (other == NONE) return this;
+
         int ndx = clamp(this.dx + other.dx);
         int ndy = clamp(this.dy + other.dy);
 
         for (Direction d : values()) {
-            if (d.dx == ndx && d.dy == ndy) return d;
+            if (d.dx == ndx && d.dy == ndy) {
+                return d;
+            }
         }
         return NONE;
+    }
+
+    public static Direction fromAngle(float angle) {
+        float a = angle % 360f;
+        if (a < 0f) a += 360f;
+
+        if (a >= 337.5f || a < 22.5f) return NORTH;
+        if (a < 67.5f)  return NORTHWEST;
+        if (a < 112.5f) return WEST;
+        if (a < 157.5f) return SOUTHWEST;
+        if (a < 202.5f) return SOUTH;
+        if (a < 247.5f) return SOUTHEAST;
+        if (a < 292.5f) return EAST;
+        return NORTHEAST;
     }
 
     private static int clamp(int v) {
