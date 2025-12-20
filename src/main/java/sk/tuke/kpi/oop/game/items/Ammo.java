@@ -6,7 +6,7 @@ import sk.tuke.kpi.oop.game.characters.Armed;
 public class Ammo extends BreakableTool<Armed> implements Collectible {
 
     public Ammo() {
-        super(50);
+        super(1);
         setAnimation(new Animation("sprites/ammo.png", 16, 16, 0.1f));
     }
 
@@ -17,10 +17,6 @@ public class Ammo extends BreakableTool<Armed> implements Collectible {
         if (getRemainingUses() > 0) {
             armed.getFirearm().reload(15);
             super.useWith(armed);
-
-            if (getRemainingUses() <= 0 && getScene() != null) {
-                getScene().removeActor(this);
-            }
         }
     }
 

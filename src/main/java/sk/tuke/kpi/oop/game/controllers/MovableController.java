@@ -66,21 +66,28 @@ public class MovableController implements KeyboardListener {
     }
 
     private Direction computeDirection() {
-        boolean up = pressedKeys.contains(Input.Key.UP);
-        boolean down = pressedKeys.contains(Input.Key.DOWN);
-        boolean left = pressedKeys.contains(Input.Key.LEFT);
-        boolean right = pressedKeys.contains(Input.Key.RIGHT);
+        int verticalIndex = getVerticalIndex();
+        int horizontalIndex = getHorizontalIndex();
 
-        if (up && right) return Direction.NORTHEAST;
-        if (up && left) return Direction.NORTHWEST;
-        if (down && right) return Direction.SOUTHEAST;
-        if (down && left) return Direction.SOUTHWEST;
-        if (up) return Direction.NORTH;
-        if (down) return Direction.SOUTH;
-        if (left) return Direction.WEST;
-        if (right) return Direction.EAST;
+        Direction[][] directions = {
+            {Direction.NONE, Direction.WEST, Direction.EAST},
+            {Direction.NORTH, Direction.NORTHWEST, Direction.NORTHEAST},
+            {Direction.SOUTH, Direction.SOUTHWEST, Direction.SOUTHEAST}
+        };
 
-        return Direction.NONE;
+        return directions[verticalIndex][horizontalIndex];
+    }
+
+    private int getVerticalIndex() {
+        if (pressedKeys.contains(Input.Key.UP)) return 1;
+        if (pressedKeys.contains(Input.Key.DOWN)) return 2;
+        return 0;
+    }
+
+    private int getHorizontalIndex() {
+        if (pressedKeys.contains(Input.Key.LEFT)) return 1;
+        if (pressedKeys.contains(Input.Key.RIGHT)) return 2;
+        return 0;
     }
 
     @Override

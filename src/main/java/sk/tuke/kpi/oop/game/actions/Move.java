@@ -32,6 +32,7 @@ public class Move<M extends Movable> implements Action<M> {
         return actor;
     }
 
+    @SuppressWarnings("unchecked")
     @Override
     public void setActor(M actor) {
         this.actor = actor;
