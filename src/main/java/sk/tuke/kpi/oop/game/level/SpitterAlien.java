@@ -8,7 +8,7 @@ import sk.tuke.kpi.oop.game.behaviours.Behaviour;
 
 public class SpitterAlien extends Alien {
 
-    private boolean dropped = false;
+    private static boolean hammerDropped = false;
 
     public SpitterAlien(Behaviour<Alien> behaviour) {
         super(50, behaviour);
@@ -17,17 +17,17 @@ public class SpitterAlien extends Alien {
     }
 
     private void dropHammer() {
-        if (dropped) return;
+        if (hammerDropped) return;
         Scene scene = getScene();
         if (scene != null) {
             Hammer hammer = new Hammer();
             scene.addActor(hammer, getPosX(), getPosY());
-            dropped = true;
+            hammerDropped = true;
         }
     }
 
     public void checkAndDropHammer() {
-        if (getHealth().getValue() <= 0 && !dropped) {
+        if (getHealth().getValue() <= 0 && !hammerDropped) {
             dropHammer();
         }
     }

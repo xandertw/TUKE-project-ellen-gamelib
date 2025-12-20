@@ -16,6 +16,8 @@ public class MissionManager {
         OPEN_DOOR,
         PICKUP_MINES,
         DESTROY_EGGS,
+        CLEAR_SPAWNED_ENEMIES,
+        SOLVE_PUZZLE,
         COMPLETE
     }
 
@@ -68,6 +70,20 @@ public class MissionManager {
 
             case DESTROY_EGGS:
                 if (countEggs(scene) == 0) {
+                    currentStep = MissionStep.CLEAR_SPAWNED_ENEMIES;
+                }
+                break;
+
+            case CLEAR_SPAWNED_ENEMIES:
+                int spawnedAliens = countAliens(scene);
+                if (spawnedAliens == 0) {
+                    currentStep = MissionStep.SOLVE_PUZZLE;
+                }
+                break;
+
+            case SOLVE_PUZZLE:
+                PuzzleDoor puzzleDoor = scene.getFirstActorByType(PuzzleDoor.class);
+                if (puzzleDoor != null && puzzleDoor.isUnlocked()) {
                     currentStep = MissionStep.COMPLETE;
                 }
                 break;
@@ -105,7 +121,13 @@ public class MissionManager {
                 objective = "OBJECTIVE: Pick up the mines (press ENTER)";
                 break;
             case DESTROY_EGGS:
-                objective = "OBJECTIVE: Destroy alien eggs with mines (press B near eggs)";
+                objective = "OBJECTIVE: Place mines near eggs (BACKSPACE) and detonate (U near mine)";
+                break;
+            case CLEAR_SPAWNED_ENEMIES:
+                objective = "OBJECTIVE: Clear all spawned aliens";
+                break;
+            case SOLVE_PUZZLE:
+                objective = "OBJECTIVE: Solve the puzzle by pressing buttons in correct order";
                 break;
             case COMPLETE:
                 int w = scene.getGame().getWindowSetup().getWidth();
