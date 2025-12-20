@@ -46,7 +46,7 @@ public class Fire<A extends Armed> extends AbstractAction<A> {
         scene.addActor(bulletActor, bulletX, bulletY);
 
         Direction direction = Direction.fromAngle(actorCast.getAnimation().getRotation());
-        new Move(direction, Float.MAX_VALUE).scheduleFor((sk.tuke.kpi.oop.game.Movable) bullet);
+        new Move(direction, Float.MAX_VALUE).scheduleFor(bulletActor);
 
         setDone(true);
     }

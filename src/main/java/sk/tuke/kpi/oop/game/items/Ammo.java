@@ -17,6 +17,10 @@ public class Ammo extends BreakableTool<Armed> implements Collectible {
         if (getRemainingUses() > 0) {
             armed.getFirearm().reload(15);
             super.useWith(armed);
+
+            if (getRemainingUses() <= 0 && getScene() != null) {
+                getScene().removeActor(this);
+            }
         }
     }
 

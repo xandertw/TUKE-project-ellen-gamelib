@@ -56,19 +56,31 @@ public class MovableController implements KeyboardListener {
             }
         }
 
-        Direction direction = null;
-        for (Input.Key key : pressedKeys) {
-            Direction d = keyDirectionMap.get(key);
-            if (d != null) {
-                direction = d;
-                break;
-            }
-        }
-        if (direction == null) {
+        Direction direction = computeDirection();
+
+        if (direction == null || direction == Direction.NONE) {
             stopMove();
         } else {
             startMove(direction);
         }
+    }
+
+    private Direction computeDirection() {
+        boolean up = pressedKeys.contains(Input.Key.UP);
+        boolean down = pressedKeys.contains(Input.Key.DOWN);
+        boolean left = pressedKeys.contains(Input.Key.LEFT);
+        boolean right = pressedKeys.contains(Input.Key.RIGHT);
+
+        if (up && right) return Direction.NORTHEAST;
+        if (up && left) return Direction.NORTHWEST;
+        if (down && right) return Direction.SOUTHEAST;
+        if (down && left) return Direction.SOUTHWEST;
+        if (up) return Direction.NORTH;
+        if (down) return Direction.SOUTH;
+        if (left) return Direction.WEST;
+        if (right) return Direction.EAST;
+
+        return Direction.NONE;
     }
 
     @Override
